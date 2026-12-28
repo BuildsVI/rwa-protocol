@@ -1,0 +1,58 @@
+# Foundry
+out/
+cache_forge/
+broadcast/**/dry-run/
+broadcast/**/*.metadata.json
+
+# Hardhat
+artifacts/
+cache_hardhat/
+typechain/
+typechain-types/
+
+# Node
+node_modules/
+.pnp.*
+.yarn/*
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Editor
+.vscode/
+.idea/
+.DS_Store
+
+# Frontend
+web/.next/
+web/out/
+web/node_modules/
+
+# Docs build
+docs/_build/
+
+# Deployment logs
+deployments/*.json
+!deployments/.gitkeep
+
+# Launch secrets — never commit
+.env
+.env.launch
+.env.*.local
+deployments/*.private.json
+broadcast/
+
+# Frontend
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+
+# Foundry
+out/
+cache_forge/
+
+# TS incremental build cache
+*.tsbuildinfo

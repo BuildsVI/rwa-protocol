@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - name: Build
+        run: forge build --sizes
+
+      - name: Test
+        run: forge test -vv
+
+      - name: Formatting
+        run: forge fmt --check
+        continue-on-error: true
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # npm workspace: installing at the root installs web/ too, and is exactly
+      # what Vercel does on a root import.
+      - name: Install
+        run: npm ci
+
+      # The generated ABIs must match what the contracts actually compile to.
+      # gen-abis.js exits non-zero if any member in its allowlist is missing,
+      # so this catches a renamed or removed function at CI time rather than
+      # when a user clicks the button.
+      - name: Contracts / frontend ABI parity
+        run: |
+          forge build
+          node script/gen-abis.js
+          git diff --exit-code web/lib/abis.ts \
+            || (echo "::error::web/lib/abis.ts is stale — run 'forge build && node script/gen-abis.js' and commit"; exit 1)
+
+      # The public site hand-writes call signatures (it has no build step), so
+      # a wrong one is a silent revert at click time rather than a compile
+      # error. This asserts every signature it uses exists on a real contract.
+      - name: Public site ABI parity
+        run: |
+          forge build
+          if [ -d ../rwa-protocol-WEB ]; then node script/check-web-abi.js; else
+            echo "web repo not checked out beside this one - skipping"; fi
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Builds through the same root script Vercel invokes, so a green CI means
+      # a green deploy.
+      - name: Build
+        run: npm run build
+
+      - name: Build output is where vercel.json says it is
+        run: test -f web/.next/BUILD_ID && test -f web/.next/routes-manifest.json
+
+      # The deploy target must stay clean. This is the check that would have
+      # caught the RainbowKit dependency chain before it shipped.
+      - name: No known vulnerabilities
+        run: npm audit --audit-level=moderate
+
+  fork:
+    name: Fork tests (live chain)
+    runs-on: ubuntu-latest
+    # Runs the protocol against real Robinhood Chain state: the senior yield
+    # vault, the WETH/USDG bridge and the two-hop price route. Depends on a
+    # public RPC, so it is informational rather than blocking — but it is what
+    # catches a venue disappearing or changing shape under us.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: stable
+      - name: Fork tests
+        env:
+          ROBINHOOD_RPC_URL: https://rpc.mainnet.chain.robinhood.com
+        run: forge test --match-path 'test/foundry/fork/*' -vv
+
+  addresses:
+    name: External addresses (live chain)
+    runs-on: ubuntu-latest
+    # Hits Robinhood Chain's public RPC. Informational on PRs from forks, and a
+    # real signal on main: if a Chainlink feed is retired or a token migrates,
+    # this is where we find out.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+      - name: Verify against chain 4663
+        run: node script/verify-addresses.js

@@ -1,0 +1,42 @@
+{
+  "name": "rwa-protocol",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Par-stable RWA protocol on Robinhood Chain \u2014 USDG-collateralised senior (USDR/sUSDR) + tokenized-equity-backed junior (RWAX).",
+  "license": "BUSL-1.1",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace rwa-protocol-web",
+    "dev": "npm run dev --workspace rwa-protocol-web",
+    "typecheck": "npm run typecheck --workspace rwa-protocol-web",
+    "contracts:build": "forge build",
+    "contracts:test": "forge test",
+    "contracts:test:v": "forge test -vvv",
+    "contracts:test:deep": "FOUNDRY_PROFILE=deep forge test -vvv",
+    "contracts:coverage": "forge coverage --report lcov",
+    "contracts:gas": "forge test --gas-report",
+    "contracts:fmt": "forge fmt",
+    "verify:addresses": "node script/verify-addresses.js",
+    "gen:abis": "node script/gen-abis.js",
+    "sync:frontend": "node script/sync-frontend.js",
+    "smoke": "node script/smoke.js",
+    "ticks": "node script/ticks.js",
+    "launch:preflight": "./script/launch.sh preflight",
+    "launch:deploy": "./script/launch.sh deploy",
+    "launch:liquidity": "./script/launch.sh liquidity",
+    "launch:configure": "./script/launch.sh configure",
+    "launch:verify": "./script/launch.sh verify",
+    "launch:all": "./script/launch.sh all",
+    "install:deps": "forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts@v5.0.2 --no-commit",
+    "check:web": "node script/check-web-abi.js",
+    "sync:web": "node script/sync-web.js"
+  },
+  "devDependencies": {
+    "next": "16.3.0"
+  }
+}

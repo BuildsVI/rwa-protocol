@@ -1,0 +1,62 @@
+[profile.default]
+src            = "src"
+out            = "out"
+libs           = ["lib"]
+test           = "test"
+script         = "script"
+cache_path     = "cache_forge"
+solc_version   = "0.8.24"
+evm_version    = "cancun"
+optimizer      = true
+optimizer_runs = 1_000_000
+via_ir         = true
+
+# Robinhood Chain (Arbitrum Orbit L2) has a 96KB per-contract code-size
+# cap (double the Ethereum default). We keep the default 24576 target for
+# safety but rely on via_ir + high optimizer runs to keep bytecode small.
+bytecode_hash  = "none"
+
+remappings = [
+    "@openzeppelin/=lib/openzeppelin-contracts/",
+    "forge-std/=lib/forge-std/src/"
+]
+
+# Read anywhere in the repo, but write ONLY to deployments/. Deploy.s.sol and
+# BootstrapLP.s.sol persist the address book there with `vm.writeFile`, and
+# without write access the deploy broadcasts all 21 contracts and only THEN
+# fails — leaving the addresses recoverable solely from console logs.
+fs_permissions = [
+    { access = "read",       path = "./" },
+    { access = "read-write", path = "./deployments" },
+]
+
+# ---- Networks --------------------------------------------------------------
+
+[rpc_endpoints]
+robinhood         = "${ROBINHOOD_RPC_URL}"
+robinhood_testnet = "${ROBINHOOD_TESTNET_RPC_URL}"
+mainnet_fork      = "${MAINNET_FORK_RPC_URL}"
+
+[etherscan]
+robinhood         = { key = "${ROBINHOOD_ETHERSCAN_KEY}", url = "${ROBINHOOD_EXPLORER_API_URL}", chain = 4663 }
+robinhood_testnet = { key = "${ROBINHOOD_ETHERSCAN_KEY}", url = "${ROBINHOOD_TESTNET_EXPLORER_API_URL}", chain = 46630 }
+
+# ---- Profiles --------------------------------------------------------------
+
+[profile.ci]
+verbosity      = 3
+fuzz           = { runs = 1000 }
+invariant      = { runs = 256, depth = 32, fail_on_revert = true }
+
+[profile.deep]
+verbosity      = 3
+fuzz           = { runs = 10_000 }
+invariant      = { runs = 1024, depth = 128, fail_on_revert = true }
+
+[fmt]
+line_length          = 100
+tab_width            = 4
+bracket_spacing      = true
+int_types            = "long"
+multiline_func_header = "params_first"
+number_underscore    = "thousands"

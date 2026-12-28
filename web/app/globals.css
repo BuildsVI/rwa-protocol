@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* The handoff has no focus styles at all. Adding them rather than
+     reproducing that gap: the whole app is keyboard-reachable. */
+  :focus-visible {
+    outline: 2px solid theme("colors.brand");
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Numerals in the display face are proportional by default, which makes
+     figures jitter as they update on chain. Lock them to tabular. */
+  .font-display {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: theme("colors.brand");
+    color: theme("colors.on-brand");
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: theme("colors.canvas"); }
+  ::-webkit-scrollbar-thumb {
+    background: theme("colors.border-strong");
+    border-radius: 999px;
+    border: 3px solid theme("colors.canvas");
+  }
+  ::-webkit-scrollbar-thumb:hover { background: theme("colors.muted"); }
+}
+
+@layer components {
+  /* ---- layout ---------------------------------------------------------- */
+  .container-page {
+    @apply mx-auto w-full max-w-container px-5 sm:px-6;
+  }
+
+  /* ---- type ------------------------------------------------------------ */
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-eyebrow-wide text-label;
+  }
+  .eyebrow-tight {
+    @apply font-mono text-[11px] uppercase tracking-eyebrow-tight text-label;
+  }
+  .eyebrow-green {
+    @apply font-mono text-[11px] uppercase tracking-eyebrow text-muted-green;
+  }
+  .h-display {
+    @apply font-display font-medium tracking-display;
+  }
+
+  /* ---- surfaces -------------------------------------------------------- */
+  .card {
+    @apply rounded-card border border-border bg-surface;
+  }
+  .card-green {
+    @apply rounded-card border border-brand-border bg-green-card;
+  }
+  .card-ink {
+    @apply rounded-hero border border-brand-border bg-ink-card text-on-dark;
+  }
+  .stat-card {
+    @apply rounded-panel border border-border bg-surface p-5 sm:p-6;
+  }
+  .stat-label {
+    @apply font-mono text-[11px] uppercase tracking-eyebrow-tight text-label;
+  }
+  .stat-value {
+    @apply mt-2.5 font-display text-[30px] font-medium leading-none sm:text-[34px];
+  }
+  .stat-hint {
+    @apply mt-1 text-xs text-hint;
+  }
+
+  /* ---- controls -------------------------------------------------------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 font-medium transition
+           disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-primary {
+    @apply btn rounded-pill bg-brand px-7 py-[15px] text-[15px] font-semibold text-on-brand
+           hover:brightness-[1.06];
+  }
+  .btn-secondary {
+    @apply btn rounded-pill border border-border-strong px-7 py-[15px] text-[15px] text-ink
+           hover:bg-surface;
+  }
+  .btn-ink {
+    @apply btn rounded-field bg-ink px-6 py-4 text-[14.5px] font-semibold text-white
+           hover:brightness-[1.25];
+  }
+  .btn-block {
+    @apply btn w-full rounded-field bg-brand px-4 py-4 text-[14.5px] font-semibold text-on-brand
+           hover:brightness-[1.06];
+  }
+  .btn-outline {
+    @apply btn rounded-field border border-brand-border-strong bg-surface px-5 py-4
+           text-[14.5px] text-ink hover:bg-[#f4f9f0];
+  }
+  .btn-outline-neutral {
+    @apply btn rounded-field border border-border-input bg-surface px-5 py-4
+           text-[14.5px] text-ink hover:bg-surface-sunk;
+  }
+
+  .field {
+    @apply flex items-center gap-2.5 rounded-field border bg-surface px-4 sm:px-[18px];
+  }
+  .field-input {
+    @apply w-full min-w-0 border-0 bg-transparent py-4 font-display text-[26px] text-ink
+           outline-none placeholder:text-hint sm:text-[28px];
+  }
+  .field-suffix {
+    @apply shrink-0 font-mono text-sm text-label;
+  }
+
+  /* ---- bits ------------------------------------------------------------ */
+  .pill {
+    @apply inline-flex items-center gap-2 rounded-pill border px-3 py-1 font-mono text-xs;
+  }
+  .dot {
+    @apply inline-block h-[7px] w-[7px] shrink-0 rounded-full;
+  }
+  .rule {
+    @apply border-t border-divider;
+  }
+  .rule-green {
+    @apply border-t border-brand-rule;
+  }
+  .addr-row {
+    @apply flex items-center justify-between gap-3 text-[13px];
+  }
+
+  /* Loading placeholder that does not pretend to be a number. */
+  .skeleton {
+    @apply relative overflow-hidden rounded bg-track/70;
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full animate-shimmer;
+    background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  /* Wide content (tables, ASCII diagrams, code) scrolls in its own box so the
+     page body never scrolls horizontally. */
+  .scroll-x { @apply overflow-x-auto; -webkit-overflow-scrolling: touch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
